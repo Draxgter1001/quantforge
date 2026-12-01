@@ -25,7 +25,7 @@ public record AlpacaBarsResponse(
         @Nullable String symbol,
         @JsonProperty("next_page_token") @Nullable String nextPageToken) {
 
-    AlpacaBarsResponse {
+    public AlpacaBarsResponse {
         bars = bars == null ? List.of() : bars; // Alpaca sends "bars": null when there's no data
     }
 
