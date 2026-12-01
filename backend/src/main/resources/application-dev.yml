@@ -1,0 +1,7 @@
+# Activated with: ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+# Profiles only change diagnostics here, never behaviour, so prod stays testable locally.
+logging:
+  level:
+    com.quantforge: debug
+    org.hibernate.SQL: debug
+    org.springframework.jdbc.core: debug

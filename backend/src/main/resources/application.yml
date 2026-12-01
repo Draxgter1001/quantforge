@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: quantforge
+
+  config:
+    # Reuse the repo-root .env that Docker Compose reads: one list of secrets, not two.
+    # "optional:" = CI and production (which set real environment variables) don't need the file.
+    # Path is relative to the working directory, so run the app from backend/.
+    import: "optional:file:../.env[.properties]"
+
+  datasource:
+    # reWriteBatchedInserts lets the PostgreSQL driver collapse a JDBC batch of single-row
+    # INSERTs into multi-row INSERTs: far fewer network round trips when ingesting bars.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:quantforge}?reWriteBatchedInserts=true
+    username: ${POSTGRES_USER:quantforge}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    # Keep lazy loading inside service-layer transactions; no hidden queries while rendering JSON.
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities match it, at startup.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  threads:
+    virtual:
+      enabled: true
+
+  mvc:
+    # Framework errors (bad JSON, failed @Valid, wrong parameter type) become RFC 9457
+    # application/problem+json responses, matching our own ApiExceptionHandler.
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+alpaca:
+  key-id: ${ALPACA_API_KEY_ID:}
+  secret-key: ${ALPACA_API_SECRET_KEY:}
+  trading-url: https://paper-api.alpaca.markets
+  data-url: https://data.alpaca.markets
+  # Must be set explicitly (and deliberately) before trading-url may point at live trading.
+  allow-live: false
+  # Free plan limit: 200 historical calls/minute. A token bucket allows up to
+  # permits-per-minute + burst calls in any minute, so 180 + 10 = 190 keeps a safety margin.
+  rate-limit:
+    permits-per-minute: 180
+    burst: 10
