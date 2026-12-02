@@ -27,6 +27,8 @@
         <java.version>25</java.version>
         <!-- Spring Modulith isn't managed by Boot's BOM; its 2.2 line targets Boot 4.2. -->
         <spring-modulith.version>2.2.0</spring-modulith.version>
+        <!-- Empty default so "@{argLine}" below resolves even when no other plugin (e.g. JaCoCo) sets it. -->
+        <argLine/>
     </properties>
 
     <!--
@@ -180,9 +182,39 @@
               - Failsafe runs *IT classes in `mvn verify`: integration tests with real PostgreSQL.
               Splitting them keeps the inner dev loop fast and makes slow tests explicit.
             -->
+            <!--
+              Mockito mocks final classes by instrumenting bytecode through a Java agent. It used to
+              attach that agent to the running JVM by itself; newer JDKs warn about (and will soon
+              forbid) dynamic agent loading. The fix is to declare the agent at JVM start:
+              1. dependency:properties exposes each dependency's jar path as a property, e.g.
+                 ${org.mockito:mockito-core:jar};
+              2. the test plugins start their JVM with -javaagent pointing at that jar.
+              -Xshare:off silences the "Sharing is only supported for boot loader classes" CDS warning.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                </configuration>
             </plugin>
 
             <plugin>
