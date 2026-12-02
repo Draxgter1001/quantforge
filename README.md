@@ -27,5 +27,6 @@ docs/learning/   design notes and the concepts behind each increment
 
 - [x] Foundation: build, config, schema, idempotent bar store
 - [x] Alpaca market data client + resumable backfill
-- [ ] Strategy core, SMA crossover, backtest engine
+- [x] Strategy core: signals, SMA crossover, verified module boundaries
+- [ ] Backtest engine and metrics
 - [ ] Backtest API and results UI

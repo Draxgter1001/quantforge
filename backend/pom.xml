@@ -25,7 +25,25 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- Spring Modulith isn't managed by Boot's BOM; its 2.2 line targets Boot 4.2. -->
+        <spring-modulith.version>2.2.0</spring-modulith.version>
     </properties>
+
+    <!--
+      Importing a BOM in dependencyManagement pins the versions of every Spring Modulith module
+      at once, so the individual dependencies below can omit <version>, just like Boot's.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.modulith</groupId>
+                <artifactId>spring-modulith-bom</artifactId>
+                <version>${spring-modulith.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- ===== Runtime ===== -->
@@ -77,6 +95,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- Module annotations (@ApplicationModule) and runtime support for module boundaries. -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-core</artifactId>
+        </dependency>
+
         <!-- optional: never leaks into anything that depends on this artifact. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -97,6 +121,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ApplicationModules.verify() and the documentation generator for module diagrams. -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-docs</artifactId>
             <scope>test</scope>
         </dependency>
 
